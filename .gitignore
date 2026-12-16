@@ -1,0 +1,44 @@
+# 빌드 출력
+build/
+out/
+bin/
+CMakeUserPresets.json
+CMakeSettings.json
+
+# 패키지 매니저 (vcpkg 매니페스트 모드)
+vcpkg_installed/
+
+# Visual Studio, IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+
+# 컴파일된 셰이더 (빌드 시 생성)
+*.cso
+*.dxil
+*.pdb
+
+# 프로파일링, 캡처 원본 (이미지만 docs/captures/에 커밋)
+*.wpix
+*.tracy
+*.nsight-gfxproj
+*.ngfx-capture
+*.nvperf
+
+# 런타임 생성 파일
+imgui.ini
+*.log
+
+# 외부 씬 에셋 (Sponza 등은 받아서 쓰고 커밋하지 않음)
+assets/external/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
