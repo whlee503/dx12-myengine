@@ -2,6 +2,8 @@
 
 ![Sponza: 디퍼드 PBR, RT 섀도우, GGX RT 반사와 디노이즈, TAA](docs/captures/v0.1/2026-12-05_readme-hero_sponza-rt-full_c0.jpg)
 
+<sub>Sponza 시점 0, 1080p. 반사를 보이려고 바닥 거칠기를 0.1로 덮어쓰고 빛을 기울였다.</sub>
+
 ![myengine_game: Sponza 1층에서 달리고 뛰며 아이템을 모으는 플레이](docs/captures/M11/2026-12-16_game-play.gif)
 
 UE의 구조(씬 프록시, render graph, 렌더 스레드)를 참조해 직접 설계한 DX12 렌더러와, 그 위에서 도는 작은 3인칭 수집 게임이다.
@@ -17,7 +19,7 @@ UE의 구조(씬 프록시, render graph, 렌더 스레드)를 참조해 직접 
 - **게임 루프**: 120 Hz 고정 스텝과 렌더 보간, 입력 기록·재생으로 결정론 검증, AABB 충돌 캐릭터, 3인칭 카메라
 - **스켈레탈 애니메이션**: compute 스키닝 한 번으로 G-buffer·그림자·모션 벡터·RT가 같은 정점을 읽음, 애니메이션 상태 머신과 블렌딩
 
-라이브러리에 맡긴 것: D3D12MA(메모리 블록), DXC, Dear ImGui, Tracy, cgltf.
+라이브러리에 맡긴 것: D3D12MA(메모리 블록), DXC, Dear ImGui, Tracy, cgltf, doctest(테스트).
 
 설계와 이유는 [설계 요약](docs/design.md)에 정리했다.
 
@@ -25,14 +27,14 @@ UE의 구조(씬 프록시, render graph, 렌더 스레드)를 참조해 직접 
 
 | 항목 | 값 |
 | --- | --- |
-| GPU 프레임 (Sponza 1080p) | 기본 0.44 ms, RT 섀도우 + 반사 + 디노이즈 0.66 ms |
+| GPU 프레임 (Sponza 1080p) | 기본 0.44 ms, RT 섀도우 + 반사 + 디노이즈 0.65 ms |
 | frames-in-flight 1 → 2 | 프레임 간격 8.7 → 4.8 ms (CPU·GPU가 각 4 ms대인 부하) |
 | transient aliasing | 임시 리소스 메모리 −43 % (리소스 9개 합성 그래프) |
-| BLAS compaction | Sponza 가속 구조 메모리 −55 % |
-| compute 스키닝 | 캐릭터 16개: CPU 스키닝 + 업로드 약 5.4 ms → GPU 0.05 ms |
+| BLAS compaction | Sponza BLAS 메모리 17.5 → 7.8 MiB (−55 %) |
+| compute 스키닝 | 캐릭터 16개: CPU 경로는 렌더 스레드 스키닝 4.2 ms + GPU 업로드 복사 1.2 ms, compute 스키닝은 GPU 0.05 ms |
 | 게임 결정론 | 같은 입력 기록을 vsync·frames-in-flight·렌더 스레드 12조합으로 재생해 상태 해시 모두 일치 |
 
-측정 환경: Intel Core i5-14600K, RTX 4070 Ti SUPER, release 빌드, 1000프레임 중앙값.
+측정 환경: Intel Core i5-14600K, RTX 4070 Ti SUPER, release 빌드. 시간은 1000프레임 중앙값, 메모리는 할당 크기다.
 
 ## 구조
 
@@ -66,7 +68,7 @@ build\release\bin\myengine_game.exe --shadow-method rt --reflections rt
 build\release\bin\myengine.exe --scene sponza --shadow-method rt --reflections rt
 ```
 
-- `myengine_game`: 제한 시간 안에 아이템 7개를 모으는 게임. W/A/S/D 이동, Shift 달리기, Space 점프, 마우스 카메라, R 재시작, Esc 종료.
+- `myengine_game`: 제한 시간 안에 아이템 7개를 모으는 게임. Enter 시작, W/A/S/D 이동, Shift 달리기, Space 점프, 마우스와 Q/E 카메라 회전, R 재시작, Esc 종료.
 - `myengine`: 렌더러 데모와 측정. F1 통계 패널, `V` 시점 전환.
 
 ## 알려진 한계
